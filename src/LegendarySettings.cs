@@ -67,36 +67,74 @@ namespace CustomLegendaryEpicUriHandler
         {
             get
             {
-                var legendaryConfigPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-                    ".config", "legendary");
-                var heroicLegendaryConfigPath =
-                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "heroic",
-                        "legendaryConfig", "legendary");
-                var originalLegendaryInstallListPath = Path.Combine(legendaryConfigPath, "installed.json");
-                var heroicLegendaryInstallListPath = Path.Combine(heroicLegendaryConfigPath, "installed.json");
-                if (File.Exists(heroicLegendaryInstallListPath))
+                var defaultConfigPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config", "legendary");
+                var configPath = "";
+                var envLegendaryConfigPath = Environment.GetEnvironmentVariable("LEGENDARY_CONFIG_PATH");
+                if (!string.IsNullOrWhiteSpace(envLegendaryConfigPath))
                 {
-                    if (File.Exists(originalLegendaryInstallListPath))
+                    try
                     {
-                        if (File.GetLastWriteTime(heroicLegendaryInstallListPath) >
-                            File.GetLastWriteTime(originalLegendaryInstallListPath))
+                        Directory.CreateDirectory(envLegendaryConfigPath);
+                        configPath = envLegendaryConfigPath;
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.Error.WriteLine($"Invalid path in LEGENDARY_CONFIG_PATH variable {envLegendaryConfigPath}: {ex}");
+                    }
+                }
+                if (string.IsNullOrWhiteSpace(configPath))
+                {
+                    var configPaths = new List<string>
+                    {
+                        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "heroic", "legendaryConfig", "legendary"),
+                        defaultConfigPath
+                    };
+                    if (!string.IsNullOrWhiteSpace(LauncherPath))
+                    {
+                        configPaths.Add(Path.Combine(Path.GetDirectoryName(LauncherPath)!, "legendaryConfig"));
+                    }
+                    var loginConfigPath = "";
+                    DateTime installedlastWrite = DateTime.MinValue;
+                    DateTime loginLastWrite = DateTime.MinValue;
+
+                    foreach (var singleConfigPath in configPaths)
+                    {
+                        var installedFile = Path.Combine(singleConfigPath, "installed.json");
+                        var loginFile = Path.Combine(singleConfigPath, "current_user.json");
+                        var secondLoginFile = Path.Combine(singleConfigPath, "user.json");
+
+                        var installedFileInfo = new FileInfo(installedFile);
+                        if (installedFileInfo.Exists && installedFileInfo.LastWriteTime > installedlastWrite && installedFileInfo.Length > 2)
                         {
-                            legendaryConfigPath = heroicLegendaryConfigPath;
+                            installedlastWrite = installedFileInfo.LastWriteTime;
+                            configPath = singleConfigPath;
+                        }
+                        else
+                        {
+                            var loginFileInfo = new FileInfo(loginFile);
+                            var secondLoginFileInfo = new FileInfo(secondLoginFile);
+                            if (loginFileInfo.Exists && loginFileInfo.LastWriteTime > loginLastWrite && loginFileInfo.Length > 2)
+                            {
+                                loginLastWrite = loginFileInfo.LastWriteTime;
+                                loginConfigPath = singleConfigPath;
+                            }
+                            if (secondLoginFileInfo.Exists && secondLoginFileInfo.LastWriteTime > loginLastWrite && secondLoginFileInfo.Length > 2)
+                            {
+                                loginLastWrite = secondLoginFileInfo.LastWriteTime;
+                                loginConfigPath = singleConfigPath;
+                            }
                         }
                     }
-                    else
+                    if (string.IsNullOrWhiteSpace(configPath))
                     {
-                        legendaryConfigPath = heroicLegendaryConfigPath;
+                        configPath = loginConfigPath;
+                    }
+                    if (string.IsNullOrWhiteSpace(configPath))
+                    {
+                        configPath = defaultConfigPath;
                     }
                 }
-
-                var envLegendaryConfigPath = Environment.GetEnvironmentVariable("LEGENDARY_CONFIG_PATH");
-                if (!string.IsNullOrWhiteSpace(envLegendaryConfigPath) && Directory.Exists(envLegendaryConfigPath))
-                {
-                    legendaryConfigPath = envLegendaryConfigPath;
-                }
-
-                return legendaryConfigPath;
+                return configPath;
             }
         }
 
