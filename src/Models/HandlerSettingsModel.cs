@@ -1,7 +1,8 @@
 namespace CustomLegendaryEpicUriHandler.Models
 {
-    public class LegendaryPluginSettings
+    public class HandlerSettingsModel
     {
         public string SelectedFullLauncherPath { get; set; } = "";
+        public string LauncherConfigPath { get; set; } = "";
     }
 }

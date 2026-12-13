@@ -70,6 +70,15 @@ namespace CustomLegendaryEpicUriHandler
                 var defaultConfigPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config", "legendary");
                 var configPath = "";
                 var envLegendaryConfigPath = Environment.GetEnvironmentVariable("LEGENDARY_CONFIG_PATH");
+                var savedSettings = HandlerSettings;
+                if (savedSettings != null && savedSettings.LauncherConfigPath != "")
+                {
+                    var savedConfigPath = savedSettings.LauncherConfigPath;
+                    if (Directory.Exists(savedConfigPath))
+                    {
+                        return savedConfigPath;
+                    }
+                }
                 if (!string.IsNullOrWhiteSpace(envLegendaryConfigPath))
                 {
                     try
@@ -155,12 +164,12 @@ namespace CustomLegendaryEpicUriHandler
             }
         }
 
-        private static LegendaryPluginSettings PlaynitePluginSettings
+        private static HandlerSettingsModel HandlerSettings
         {
             get
             {
                 var settingsPath = Path.Combine(HandlerConfigPath, "config.json");
-                var legendaryPluginSettings = new LegendaryPluginSettings();
+                var legendaryPluginSettings = new HandlerSettingsModel();
                 if (!File.Exists(settingsPath))
                 {
                     return legendaryPluginSettings;
@@ -168,14 +177,14 @@ namespace CustomLegendaryEpicUriHandler
 
                 var content = File.ReadAllText(settingsPath);
                 if (string.IsNullOrEmpty(content) ||
-                    !Serialization.TryFromJson<LegendaryPluginSettings>(content, out var newLegendaryPluginSettings))
+                    !Serialization.TryFromJson<HandlerSettingsModel>(content, out var newHandlerSettings))
                 {
                     return legendaryPluginSettings;
                 }
 
-                if (newLegendaryPluginSettings != null)
+                if (newHandlerSettings != null)
                 {
-                    legendaryPluginSettings = newLegendaryPluginSettings;
+                    legendaryPluginSettings = newHandlerSettings;
                 }
 
                 return legendaryPluginSettings;
@@ -250,7 +259,7 @@ namespace CustomLegendaryEpicUriHandler
                     }
                 }
 
-                var savedSettings = PlaynitePluginSettings;
+                var savedSettings = HandlerSettings;
                 if (savedSettings.SelectedFullLauncherPath != "" &&
                     File.Exists(savedSettings.SelectedFullLauncherPath))
                 {
