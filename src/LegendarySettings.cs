@@ -274,8 +274,8 @@ namespace CustomLegendaryEpicUriHandler
         {
             var gameID = installData.App_name;
             var manifest = new LegendaryGameInfo.Rootobject();
-            var cacheInfoPath = Path.Combine(HandlerConfigPath, "infocache");
-            var cacheInfoFile = Path.Combine(cacheInfoPath, gameID + ".json");
+            var cacheInfoPath = Path.Combine(HandlerConfigPath, "cache", gameID);
+            var cacheInfoFile = Path.Combine(cacheInfoPath, "info.json");
             if (!Directory.Exists(cacheInfoPath))
             {
                 Directory.CreateDirectory(cacheInfoPath);
