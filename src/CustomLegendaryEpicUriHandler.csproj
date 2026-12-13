@@ -11,7 +11,7 @@
         <Product>CustomLegendaryEpicUriHandler</Product>
         <Copyright>Copyright © hawkeye116477 2026</Copyright>
         <Deterministic>false</Deterministic>
-        <Version>1.1.1</Version>
+        <Version>1.2</Version>
         <OutputPath>bin\$(Configuration)\</OutputPath>
         <Prefer32bit>false</Prefer32bit>
         <Nullable>enable</Nullable>
@@ -44,6 +44,6 @@
         </Content>
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="CliWrap" Version="3.10.5"/>
+        <PackageReference Include="CliWrap" Version="3.12.0" />
     </ItemGroup>
 </Project>
