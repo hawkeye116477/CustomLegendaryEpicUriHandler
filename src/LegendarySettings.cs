@@ -151,15 +151,10 @@ namespace CustomLegendaryEpicUriHandler
         {
             get
             {
-                var envDict = new Dictionary<string, string>();
-                var heroicLegendaryConfigPath =
-                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "heroic",
-                        "legendaryConfig", "legendary");
-                if (ConfigPath == heroicLegendaryConfigPath)
+                Dictionary<string, string> envDict = new()
                 {
-                    envDict.Add("LEGENDARY_CONFIG_PATH", ConfigPath);
-                }
-
+                    { "LEGENDARY_CONFIG_PATH", ConfigPath }
+                };
                 return envDict;
             }
         }
